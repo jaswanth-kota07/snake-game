@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <style>
+        *{
+            margin: 0px;
+            padding: 0px;
+            border: 0px;
+        }
+        body{
+            background-color: aliceblue;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        .container{
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            background-color: white;
+            box-shadow: 5px 5px 10px darkgrey;
+            width:500px;
+            height:550px;
+            overflow: hidden;
+            
+        }
+        .score{
+            background-color: burlywood;
+            color: white;
+            width: 500px;
+            height:50px;
+            display:flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .game{
+            display: grid;
+            grid-template:repeat(25,1fr) / repeat(25,1fr);
+            width: 500px;
+            height: 500px;
+        }
+        .food{
+            background-color: green;
+            border-radius: 50%;
+        }
+        .snake{
+            background-color: red;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <div class="score">Press any key to start game</div>
+        <div class="game"></div>
+
+    </div>
+
+    <script>
+        const game=document.querySelector(".game");
+        const scorecard=document.querySelector(".score");
+        let velX=0,velY=0,headX=12,headY=16,score=0;
+        let snakebody=[];
+
+        let foodX,foodY;
+        function genaratefood(){
+            foodX=Math.floor(Math.random()*25)+1;
+            foodY=Math.floor(Math.random()*25)+1;
+        }
+        genaratefood();
+        window.addEventListener("keydown", function(e){
+            scorecard.innerHTML=`Score=${score}`
+
+            if(e.key==="ArrowUp"&&velY==0){
+                velY=-1;
+                velX=0;
+            }else if(e.key==="ArrowDown"&&velY==0){
+                velX=0;
+                velY=1;
+            }else if(e.key==="ArrowLeft"&&velX==0){
+                velX=-1;
+                velY=0;
+            }else if(e.key==="ArrowRight"&&velX==0){
+                velX=1;
+                velY=0;
+            }
+        });
+
+        function iseatfood(){
+            if(headX==foodX&&headY==foodY)
+            return 1;
+            else 
+            return 0; 
+        }
+
+        function gameOver(){
+            velX=0;
+            velY=0;
+            headX=12;
+            headY=16;
+            score=0;
+            snakebody=[];
+            scorecard.innerHTML="press any key to start the game";
+            genaratefood();
+            alert("game over");
+        }
+
+        setInterval(render,200);
+
+        function render(){
+            let food=`<div  class="food" style="grid-area:${foodY}/${foodX};"></div>`
+            game.innerHTML=food;
+            
+            headX+=velX;
+            headY+=velY;
+            if(headX==0||headY==0||headX==26||headY==26){
+                gameOver();
+            }
+
+            for(let i=1;i<snakebody.length;i++){
+                if(headX==snakebody[i][0]&&headY==snakebody[i][1])
+                gameOver();
+            }
+
+            snakebody.pop();
+            snakebody.unshift([headX,headY]);
+
+            for(let i=0;i<snakebody.length;i++){
+            let snake=`<div class="snake" style="grid-area:${snakebody[i][1]}/${snakebody[i][0]};"></div>`
+            game.innerHTML+=snake;
+            }
+
+            if(iseatfood()){
+                genaratefood();
+                snakebody.push([foodX,foodY]);
+                score+=10;
+            }
+            
+        }
+        render();
+    </script>
+
+
+</body>
+</html>
